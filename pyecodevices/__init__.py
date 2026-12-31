@@ -1,7 +1,7 @@
 """Get information from GCE Eco-Devices."""
 
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Collection
 import logging
 import socket
 from xml.parsers.expat import ExpatError
@@ -76,8 +76,8 @@ class EcoDevices:
         if response.status:
             # The teleinfo values are copied from the meter's serial frames, so
             # a frame corrupted on the TIC line can bring bytes that aren't
-            # valid UTF-8: replace them instead of failing the whole request
-            contents = (await response.read()).decode("utf-8", errors="replace")
+            # valid text: replace them instead of failing the whole request
+            contents = await response.text(errors="replace")
             response.close()
             _LOGGER.debug("Data received from the Eco-Devices: %s", contents)
             try:
@@ -110,7 +110,7 @@ class EcoDevices:
         """Return the firmware version."""
         return self._version
 
-    async def global_get(self, teleinfo_inputs: Iterable[int] = (1, 2)) -> dict:
+    async def global_get(self, teleinfo_inputs: Collection[int] = (1, 2)) -> dict:
         """Return all values from API.
 
         teleinfo_inputs lists the teleinfo inputs to read (1, 2 or both): an
