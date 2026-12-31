@@ -1,8 +1,10 @@
 """Get information from GCE Eco-Devices."""
 
 import asyncio
+from collections.abc import Collection
 import logging
 import socket
+from xml.parsers.expat import ExpatError
 
 import aiohttp
 import xmltodict
@@ -72,10 +74,18 @@ class EcoDevices:
             raise EcoDevicesInvalidAuthError("Authentication failed with Eco-Devices.")
 
         if response.status:
-            contents = await response.text()
+            # The teleinfo values are copied from the meter's serial frames, so
+            # a frame corrupted on the TIC line can bring bytes that aren't
+            # valid text: replace them instead of failing the whole request
+            contents = await response.text(errors="replace")
             response.close()
             _LOGGER.debug("Data received from the Eco-Devices: %s", contents)
-            xml_content = xmltodict.parse(contents)
+            try:
+                xml_content = xmltodict.parse(contents)
+            except ExpatError as exception:
+                raise EcoDevicesCannotConnectError(
+                    "Invalid XML received from the Eco-Devices."
+                ) from exception
             if data := xml_content.get("response"):
                 return data
             raise EcoDevicesCannotConnectError("Eco-Devices XML request error:", data)
@@ -100,11 +110,19 @@ class EcoDevices:
         """Return the firmware version."""
         return self._version
 
-    async def global_get(self) -> dict:
-        """Return all values from API."""
+    async def global_get(self, teleinfo_inputs: Collection[int] = (1, 2)) -> dict:
+        """Return all values from API.
+
+        teleinfo_inputs lists the teleinfo inputs to read (1, 2 or both): an
+        input left out isn't requested, which spares the Eco-Devices a request.
+        """
         result = await self._request(self._api_url)
-        result.update(await self._request(self._api_teleinfo_1_url))
-        result.update(await self._request(self._api_teleinfo_2_url))
+        for teleinfo_input, url in (
+            (1, self._api_teleinfo_1_url),
+            (2, self._api_teleinfo_2_url),
+        ):
+            if teleinfo_input in teleinfo_inputs:
+                result.update(await self._request(url))
         return result
 
     async def get_t1(self) -> dict:
