@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v1.8.0 (2026-12-31)
+
+### Continuous Integration
+
+- Auto-merge dependabot minor and patch updates
+  ([#11](https://github.com/Aohzan/pyecodevices/pull/11),
+  [`b33fe9c`](https://github.com/Aohzan/pyecodevices/commit/b33fe9ce39d3f0a5ba62d5ad7d2b9c39ecf54a73))
+
+- Merge Dependabot updates from the CI with RELEASE_TOKEN
+  ([#15](https://github.com/Aohzan/pyecodevices/pull/15),
+  [`019192d`](https://github.com/Aohzan/pyecodevices/commit/019192d03a000d6b2815676c72b9ffbd89f21f7e))
+
+### Features
+
+- Tolerate corrupted teleinfo bytes and select teleinfo inputs
+  ([#21](https://github.com/Aohzan/pyecodevices/pull/21),
+  [`007fbe7`](https://github.com/Aohzan/pyecodevices/commit/007fbe7dd0e751b33e97670fa2e5de6bb49c79ee))
+
+
 ## v1.7.2 (2026-10-27)
 
 ### Bug Fixes
